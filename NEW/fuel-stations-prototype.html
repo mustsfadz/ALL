@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نسخة مبدئية — نظام إدارة ومراقبة محطات الوقود</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-soft: #e7f1fb;
+      --accent: #0ea5e9;
+      --danger: #e11d48;
+      --warn: #f59e0b;
+      --success: #16a34a;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dde6f0;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, .07);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Cairo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f4c81, #0ea5e9);
+      color: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 { margin: 0 0 8px; font-size: 1.7rem; }
+    .hero p { margin: 0; opacity: .95; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+      gap: 12px;
+      margin: 16px 0 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card .label { color: var(--muted); font-size: .9rem; }
+    .card .value { font-weight: 800; font-size: 1.4rem; margin-top: 6px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel h2 {
+      margin: 0;
+      padding: 12px 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .role-list { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .role-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .role-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .content { padding: 14px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px;
+      text-align: right;
+      font-size: .94rem;
+    }
+
+    th { background: #f8fbff; }
+
+    .pill {
+      font-size: .8rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: inline-block;
+      font-weight: 700;
+    }
+
+    .ok { background: #dcfce7; color: #166534; }
+    .low { background: #fef3c7; color: #92400e; }
+    .alert { background: #ffe4e6; color: #9f1239; }
+
+    .alerts { display: grid; gap: 10px; margin-top: 10px; }
+    .alert-box {
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--warn);
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: .92rem;
+    }
+
+    .alert-box.critical { border-right-color: var(--danger); }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 8px 0 0;
+    }
+
+    button.action {
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+    }
+
+    button.action.secondary { background: #475569; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>نظام إدارة ومراقبة محطات الوقود — نسخة مبدئية</h1>
+      <p>بيانات تجريبية لغرض المعاينة الأولية (HTML/CSS/JavaScript).</p>
+    </section>
+
+    <section class="cards" id="summaryCards"></section>
+
+    <section class="layout">
+      <aside class="panel">
+        <h2>الأدوار</h2>
+        <div class="role-list" id="roleList"></div>
+      </aside>
+
+      <main class="panel">
+        <h2 id="viewTitle">لوحة الجهة الرقابية</h2>
+        <div class="content" id="viewContent"></div>
+      </main>
+    </section>
+  </div>
+
+  <script>
+    const stats = [
+      { label: "عدد المحطات", value: 12 },
+      { label: "إجمالي المخزون (لتر)", value: 428500 },
+      { label: "مبيعات اليوم (لتر)", value: 31420 },
+      { label: "تنبيهات حرجة", value: 3 }
+    ];
+
+    const stations = [
+      { name: "محطة النور", city: "طرابلس", tank: 18500, sold: 4200, status: "ok" },
+      { name: "محطة الساحل", city: "مصراتة", tank: 6200, sold: 5100, status: "low" },
+      { name: "محطة المدينة", city: "بنغازي", tank: 9100, sold: 4800, status: "alert" },
+      { name: "محطة الواحة", city: "سبها", tank: 13200, sold: 3700, status: "ok" }
+    ];
+
+    const alerts = [
+      { text: "انخفاض مخزون محطة الساحل إلى أقل من حد الأمان.", critical: false },
+      { text: "فرق غير طبيعي بين قراءة الخزان والمضخة في محطة المدينة.", critical: true },
+      { text: "تم تأكيد وصول شحنة رقم SH-102 إلى محطة النور.", critical: false }
+    ];
+
+    const drivers = [
+      { name: "أحمد الورفلي", truck: "TR-88", mission: "توصيل 10,000 لتر لمحطة الساحل", status: "في الطريق" },
+      { name: "سالم الدريسي", truck: "TR-22", mission: "تسليم 8,000 لتر لمحطة المدينة", status: "تم التسليم" }
+    ];
+
+    const roles = [
+      { id: "admin", label: "🏛️ الجهة الرقابية (Admin)" },
+      { id: "owner", label: "⛽ صاحب المحطة (Station Owner)" },
+      { id: "driver", label: "🚚 السائق (Driver)" },
+      { id: "system", label: "⚙️ النظام (تلقائي)" }
+    ];
+
+    function statusPill(status) {
+      if (status === "ok") return '<span class="pill ok">طبيعي</span>';
+      if (status === "low") return '<span class="pill low">منخفض</span>';
+      return '<span class="pill alert">تنبيه تلاعب</span>';
+    }
+
+    function renderCards() {
+      document.getElementById("summaryCards").innerHTML = stats.map(s => `
+        <article class="card">
+          <div class="label">${s.label}</div>
+          <div class="value">${s.value.toLocaleString('en-US')}</div>
+        </article>
+      `).join("");
+    }
+
+    function viewAdmin() {
+      return `
+        <p>عرض لحظي لجميع المحطات، مع تنبيهات المخزون والتلاعب.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>المحطة</th><th>المدينة</th><th>مخزون الخزان</th><th>مصروف اليوم</th><th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${stations.map(s => `
+              <tr>
+                <td>${s.name}</td>
+                <td>${s.city}</td>
+                <td>${s.tank.toLocaleString('en-US')} لتر</td>
+                <td>${s.sold.toLocaleString('en-US')} لتر</td>
+                <td>${statusPill(s.status)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+        <div class="alerts">
+          ${alerts.map(a => `<div class="alert-box ${a.critical ? 'critical' : ''}">🔔 ${a.text}</div>`).join("")}
+        </div>
+      `;
+    }
+
+    function viewOwner() {
+      const s = stations[1];
+      return `
+        <p>لوحة محطة تجريبية (${s.name}) توضح الكميات والمبيعات والمصروفات.</p>
+        <table>
+          <tbody>
+            <tr><th>كمية الخزان الحالية</th><td>${s.tank.toLocaleString('en-US')} لتر</td></tr>
+            <tr><th>الكمية المصروفة اليوم</th><td>${s.sold.toLocaleString('en-US')} لتر</td></tr>
+            <tr><th>المتبقي التقريبي</th><td>${(s.tank - s.sold).toLocaleString('en-US')} لتر</td></tr>
+            <tr><th>مصروفات التشغيل اليوم</th><td>1,250 د.ل</td></tr>
+            <tr><th>حالة الطلب الحالي</th><td><span class="pill low">بانتظار موافقة الجهة الرقابية</span></td></tr>
+          </tbody>
+        </table>
+        <div class="actions">
+          <button class="action" onclick="mockAction('تم إرسال طلب تزويد وقود جديد.')">طلب تزويد وقود</button>
+          <button class="action secondary" onclick="mockAction('تم تأكيد استلام شحنة تجريبية.')">تأكيد استلام الشحنة</button>
+        </div>
+      `;
+    }
+
+    function viewDriver() {
+      return `
+        <p>مهام السائقين المكلفين بنقل الوقود للمحطات.</p>
+        <table>
+          <thead><tr><th>السائق</th><th>الشاحنة</th><th>المهمة</th><th>الحالة</th></tr></thead>
+          <tbody>
+            ${drivers.map(d => `<tr><td>${d.name}</td><td>${d.truck}</td><td>${d.mission}</td><td>${d.status}</td></tr>`).join("")}
+          </tbody>
+        </table>
+        <div class="actions">
+          <button class="action" onclick="mockAction('تم تسجيل استلام الكمية بنجاح.')">تسجيل الاستلام</button>
+          <button class="action secondary" onclick="mockAction('تم تأكيد التسليم وإنهاء المهمة.')">تأكيد التسليم</button>
+        </div>
+      `;
+    }
+
+    function viewSystem() {
+      return `
+        <p>محاكاة منطق النظام التلقائي لمقارنة بيانات الحساسات.</p>
+        <table>
+          <thead><tr><th>المحطة</th><th>قراءة الخزان (لتر)</th><th>مصروف المضخة (لتر)</th><th>الفرق</th><th>النتيجة</th></tr></thead>
+          <tbody>
+            <tr><td>محطة النور</td><td>18,500</td><td>4,200</td><td>+80</td><td><span class="pill ok">ضمن الطبيعي</span></td></tr>
+            <tr><td>محطة المدينة</td><td>9,100</td><td>4,800</td><td>-620</td><td><span class="pill alert">احتمال تلاعب</span></td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderRoleButtons() {
+      const box = document.getElementById("roleList");
+      box.innerHTML = roles.map((r, i) => `
+        <button class="role-btn ${i === 0 ? 'active' : ''}" data-role="${r.id}">${r.label}</button>
+      `).join("");
+
+      box.querySelectorAll(".role-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          box.querySelectorAll(".role-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          switchView(btn.dataset.role);
+        });
+      });
+    }
+
+    function switchView(role) {
+      const title = document.getElementById("viewTitle");
+      const content = document.getElementById("viewContent");
+
+      if (role === "admin") {
+        title.textContent = "لوحة الجهة الرقابية";
+        content.innerHTML = viewAdmin();
+      } else if (role === "owner") {
+        title.textContent = "لوحة صاحب المحطة";
+        content.innerHTML = viewOwner();
+      } else if (role === "driver") {
+        title.textContent = "لوحة السائق";
+        content.innerHTML = viewDriver();
+      } else {
+        title.textContent = "لوحة النظام التلقائي";
+        content.innerHTML = viewSystem();
+      }
+    }
+
+    function mockAction(message) {
+      alert(message + "\n(هذه عملية وهمية في النسخة المبدئية)");
+    }
+
+    renderCards();
+    renderRoleButtons();
+    switchView("admin");
+  </script>
+</body>
+</html>
